@@ -42,10 +42,10 @@ inputs:
     required: false
     default: "false"
     description: >
-      Set to `true` to replace an existing open pull request for the same release:
-      it is closed with a comment and a new pull request is opened, so the new one
-      is authored by the account `github-token` belongs to. It does not make the
-      action run when the version file is already up to date.
+      Set to `true` to replace the open pull request: it is closed with a comment
+      and a new pull request is opened, so the new one is authored by the account
+      `github-token` belongs to. It does not make the action run when the version
+      file is already up to date.
 
 runs:
   using: "composite"
@@ -128,7 +128,7 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.github-token }}
         REPO: ${{ github.repository }}
-        BRANCH: "update_statics/${{ steps.static-release.outputs.current_repo }}/${{ steps.static-release.outputs.latest_tag }}"
+        BRANCH: "bot/update-statics/${{ steps.static-release.outputs.current_repo }}"
       run: |
         while IFS= read -r number; do
           [[ -n "${number}" ]] || continue
@@ -139,12 +139,12 @@ runs:
                    -f state=open -f head="${REPO%%/*}:${BRANCH}" \
                    --jq '.[].number')
 
-    - name: Create pull request
-      if: steps.static-release.outputs.current_tag != steps.static-release.outputs.latest_tag
-      uses: Quantum-Electronic-Devices/create-pull-request@53004b9edc072770eb55f66e37d81eb8850b96ee # v1.0.1
+    # Runs even without an update, so that an obsolete pull request is closed.
+    - name: Create or update pull request
+      uses: Quantum-Electronic-Devices/create-pull-request@e227b9e3794d1ff95ae33df2b15648f96440b30b # v2.0.0
       with:
         github-token: ${{ inputs.github-token }}
-        branch: "update_statics/${{ steps.static-release.outputs.current_repo }}/${{ steps.static-release.outputs.latest_tag }}"
+        branch: "bot/update-statics/${{ steps.static-release.outputs.current_repo }}"
         title: "Bump ${{ inputs.repository }} from ${{ steps.static-release.outputs.current_tag }} to ${{ steps.static-release.outputs.latest_tag }}"
         body: "Bumps [${{ inputs.repository }}](https://github.com/${{ inputs.repository }}) from ${{ steps.static-release.outputs.current_tag }} to ${{ steps.static-release.outputs.latest_tag }}."
         labels: dependencies

@@ -25,14 +25,17 @@ runners. The pull request itself is created by
    (anything with a path component starting with `.`) are never touched. An
    asset that matches no file produces a warning. The new tag is then written
    to `version_file`.
-4. **Open a pull request** with the changes, on the branch
-   `update_statics/<source-repo-name>/<tag>`, titled
+4. **Open or update the pull request** with the changes, on the branch
+   `bot/update-statics/<source-repo-name>`, titled
    `Bump <owner>/<repo> from <old tag> to <new tag>`, with the label
    `dependencies`.
 
-The action is idempotent. If a pull request for that branch already exists in
-any state (open, merged or declined), it does nothing, so it is safe to run on a
-daily schedule.
+There is **one** pull request per source repository, made with
+[create-pull-request](https://github.com/Quantum-Electronic-Devices/create-pull-request)
+v2: a newer release overwrites the branch and updates the open pull request
+instead of opening another one, and the pull request is closed once the
+repository is up to date. A release somebody declined is not proposed again, so
+the action is safe to run on a daily schedule.
 
 ## Requirements
 
@@ -114,7 +117,7 @@ Suppose `my-org/documentation` publishes release `v1.4.0` with the assets
 - warn that `datasheet.pdf` matches no file in the repository,
 - write `v1.4.0` to `statics/VERSION`,
 - open the pull request "Bump my-org/documentation from v1.3.0 to v1.4.0" from
-  the branch `update_statics/documentation/v1.4.0`.
+  the branch `bot/update-statics/documentation` (or update it, if it is open).
 
 ## Notes and limitations
 
